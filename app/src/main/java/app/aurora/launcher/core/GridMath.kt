@@ -20,6 +20,18 @@ object GridMath {
         return null
     }
 
+    /** The next width (or height) that fits, wrapping around to 1. */
+    fun nextSpan(others: List<Cell>, c: Cell, horizontal: Boolean, cols: Int, rows: Int): Cell {
+        val max = if (horizontal) cols else rows
+        val span = if (horizontal) c.w else c.h
+        for (step in 1 until max) {
+            val next = (span - 1 + step) % max + 1
+            val candidate = if (horizontal) c.copy(w = next) else c.copy(h = next)
+            if (fits(others, candidate, cols, rows)) return candidate
+        }
+        return c
+    }
+
     /** True when a point (in cell units) is near the middle of its cell: drop means "make a folder". */
     fun isCenter(cx: Float, cy: Float): Boolean {
         val fx = cx - kotlin.math.floor(cx)

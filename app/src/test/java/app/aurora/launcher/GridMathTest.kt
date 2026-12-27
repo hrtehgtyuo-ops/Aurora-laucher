@@ -21,6 +21,11 @@ class GridMathTest {
 
     @Test fun outOfBoundsDoesNotFit() = assertFalse(GridMath.fits(emptyList(), Cell(2, 3, 0, 2, 1), 4, 6))
 
+    @Test fun resizeGrowsThenWraps() {
+        assertEquals(3, GridMath.nextSpan(emptyList(), Cell(2, 0, 0, 2, 1), true, 4, 6).w)
+        assertEquals(1, GridMath.nextSpan(emptyList(), Cell(2, 0, 0, 4, 1), true, 4, 6).w)
+    }
+
     @Test fun centerDetection() {
         assertTrue(GridMath.isCenter(1.5f, 2.5f))
         assertFalse(GridMath.isCenter(1.05f, 2.5f))

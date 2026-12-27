@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -46,7 +47,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.aurora.launcher.MainActivity
 import app.aurora.launcher.MainViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aurora.launcher.data.AppEntry
+import app.aurora.launcher.data.DrawerSort
 import kotlinx.coroutines.launch
 
 private enum class Category(val title: String) {
@@ -80,7 +83,18 @@ fun Drawer(
     val settings = LocalSettings.current
     var category by remember { mutableStateOf(Category.ALL) }
     val categories = remember(apps) { Category.entries.filter { c -> apps.any { c.matches(it) } } }
-    val shown = remember(apps, category) { apps.filter { category.matches(it) } }
+    val stats by vm.stats.collectAsStateWithLifecycle()
+    val shown = remember(apps, category, settings.sort, stats) {
+        val filtered = apps.filter { category.matches(it) }
+        when (settings.sort) {
+            DrawerSort.NAME -> filtered
+            DrawerSort.INSTALLED -> filtered.sortedByDescending { it.installed }
+            DrawerSort.USAGE -> {
+                val counts = stats.associate { it.appKey to it.count }
+                filtered.sortedByDescending { counts[it.key] ?: 0 }
+            }
+        }
+    }
     val letters = remember(shown) { shown.map(::letter).distinct() }
     val grid = rememberLazyGridState()
     val scope = rememberCoroutineScope()
@@ -116,7 +130,7 @@ fun Drawer(
                         DrawerApp(vm, app, Modifier.animateItem().padding(vertical = 10.dp), onClose)
                     }
                 }
-                AlphabetBar(letters) { picked ->
+                if (settings.sort == DrawerSort.NAME) AlphabetBar(letters) { picked ->
                     val index = shown.indexOfFirst { letter(it) == picked }
                     if (index >= 0) scope.launch { grid.scrollToItem(index) }
                 }
@@ -130,6 +144,7 @@ private fun DrawerApp(vm: MainViewModel, app: AppEntry, modifier: Modifier, onCl
     val activity = LocalActivity.current as MainActivity
     val motion = LocalMotion.current
     var menu by remember { mutableStateOf(false) }
+    val shortcuts = remember(menu) { if (menu) vm.appActions.shortcuts(app) else emptyList() }
     Box(modifier, contentAlignment = Alignment.TopCenter) {
         AppTile(
             app,
@@ -139,6 +154,13 @@ private fun DrawerApp(vm: MainViewModel, app: AppEntry, modifier: Modifier, onCl
         ) { activity.launch(app, it, motion.level) }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             fun done() { menu = false }
+            shortcuts.forEach { shortcut ->
+                DropdownMenuItem(
+                    text = { Text(shortcut.shortLabel?.toString().orEmpty()) },
+                    onClick = { done(); vm.appActions.startShortcut(shortcut) },
+                )
+            }
+            if (shortcuts.isNotEmpty()) HorizontalDivider()
             DropdownMenuItem(text = { Text("На главный экран") }, onClick = { done(); vm.addApp(app.key, 0); onClose() })
             DropdownMenuItem(text = { Text("Скрыть") }, onClick = { done(); vm.update { it.copy(hidden = it.hidden + app.key) } })
             DropdownMenuItem(text = { Text("О приложении") }, onClick = { done(); vm.appActions.details(app) })

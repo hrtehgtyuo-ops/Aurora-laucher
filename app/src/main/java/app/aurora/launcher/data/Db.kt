@@ -60,6 +60,7 @@ interface LauncherDao {
     @Query("DELETE FROM notes") suspend fun clearNotes()
 
     @Query("SELECT * FROM stats ORDER BY count DESC LIMIT 8") fun observeTop(): Flow<List<LaunchStat>>
+    @Query("SELECT * FROM stats") fun observeStats(): Flow<List<LaunchStat>>
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertStat(stat: LaunchStat)
     @Query("UPDATE stats SET count = count + 1 WHERE appKey = :key") suspend fun bump(key: String)
 

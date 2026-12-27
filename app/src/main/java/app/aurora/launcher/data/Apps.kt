@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherApps
+import android.content.pm.ShortcutInfo
 import android.graphics.Rect
 import android.net.Uri
 import android.os.Bundle
@@ -27,7 +28,11 @@ data class AppEntry(
     val user: UserHandle,
     val label: String,
     val category: Int,
-)
+    val installed: Long,
+) {
+    /** Matches the keys reported by the notification listener. */
+    val packageKey get() = "${component.packageName}#${key.substringAfterLast('#')}"
+}
 
 class AppRepository(private val context: Context, scope: CoroutineScope) {
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
@@ -70,6 +75,7 @@ class AppRepository(private val context: Context, scope: CoroutineScope) {
                         user = user,
                         label = it.label.toString(),
                         category = it.applicationInfo.category,
+                        installed = it.firstInstallTime,
                     )
                 }
         }.sortedWith { a, b -> collator.compare(a.label, b.label) }
@@ -77,6 +83,22 @@ class AppRepository(private val context: Context, scope: CoroutineScope) {
 
     fun launch(app: AppEntry, bounds: Rect?, options: Bundle?) {
         runCatching { launcherApps.startMainActivity(app.component, app.user, bounds, options) }
+    }
+
+    /** Only the default launcher may read shortcuts. */
+    fun shortcuts(app: AppEntry): List<ShortcutInfo> = runCatching {
+        if (!launcherApps.hasShortcutHostPermission()) return@runCatching emptyList<ShortcutInfo>()
+        val query = LauncherApps.ShortcutQuery()
+            .setPackage(app.component.packageName)
+            .setActivity(app.component)
+            .setQueryFlags(
+                LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST
+            )
+        launcherApps.getShortcuts(query, app.user).orEmpty().filter { it.isEnabled }.sortedBy { it.rank }.take(4)
+    }.getOrDefault(emptyList())
+
+    fun startShortcut(shortcut: ShortcutInfo) {
+        runCatching { launcherApps.startShortcut(shortcut, null, null) }
     }
 
     fun details(app: AppEntry) {

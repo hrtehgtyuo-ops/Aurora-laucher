@@ -319,7 +319,8 @@ private fun GridItem(home: HomeContext, item: Item, modifier: Modifier, label: B
     val scale by animateFloatAsState(if (home.edit) 0.9f else 1f, motion.spec(), label = "edit")
     val dragged = home.drag.item?.id == item.id
 
-    val gesture = Modifier.pointerInput(item) {
+    val locked = LocalSettings.current.lockLayout
+    val gesture = if (locked) Modifier else Modifier.pointerInput(item) {
         detectDragGesturesAfterLongPress(
             onDragStart = {
                 val layout = coords.value ?: return@detectDragGesturesAfterLongPress
@@ -346,7 +347,22 @@ private fun GridItem(home: HomeContext, item: Item, modifier: Modifier, label: B
         contentAlignment = Alignment.Center,
     ) {
         ItemContent(home, item, gesture, label, preview = false)
-        if (home.edit) RemoveBadge(home, item)
+        if (home.edit && !locked) {
+            RemoveBadge(home, item)
+            if (item.type == ItemType.WIDGET) {
+                Row(Modifier.align(Alignment.BottomCenter), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ResizeButton("↔") { home.vm.resize(item, true) }
+                    ResizeButton("↕") { home.vm.resize(item, false) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ResizeButton(symbol: String, onClick: () -> Unit) {
+    Surface(onClick = onClick, shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+        Text(symbol, Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
     }
 }
 

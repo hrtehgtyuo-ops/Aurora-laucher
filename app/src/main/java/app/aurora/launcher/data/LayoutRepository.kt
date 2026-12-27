@@ -48,6 +48,12 @@ class LayoutRepository(private val dao: LauncherDao) {
         place(item, cols, rows, page)
     }
 
+    suspend fun resize(item: Item, horizontal: Boolean, cols: Int, rows: Int) = mutex.withLock {
+        val others = dao.items().filter { it.page == item.page && it.id != item.id }.map { it.cell() }
+        val next = GridMath.nextSpan(others, item.cell(), horizontal, cols, rows)
+        dao.update(item.copy(spanX = next.w, spanY = next.h))
+    }
+
     suspend fun drop(id: Long, page: Int, x: Int, y: Int, merge: Boolean, cols: Int, rows: Int) = mutex.withLock {
         val all = dao.items()
         val item = all.firstOrNull { it.id == id } ?: return@withLock

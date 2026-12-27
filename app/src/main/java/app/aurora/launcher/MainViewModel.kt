@@ -35,6 +35,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val items = app.layout.items.state(emptyList())
     val notes = dao.observeNotes().state(emptyList())
     val top = dao.observeTop().state(emptyList())
+    val stats = dao.observeStats().state(emptyList())
     val icons = app.icons
 
     private val _weather = MutableStateFlow<Weather?>(null)
@@ -102,6 +103,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun drop(id: Long, page: Int, x: Int, y: Int, merge: Boolean) =
         viewModelScope.launch { app.layout.drop(id, page, x, y, merge, cols, rows) }
     fun moveToPage(item: Item, page: Int) = viewModelScope.launch { app.layout.moveToPage(item, cols, rows, page) }
+    fun resize(item: Item, horizontal: Boolean) =
+        viewModelScope.launch { app.layout.resize(item, horizontal, cols, rows) }
     fun remove(item: Item) = viewModelScope.launch { app.layout.remove(item) }
     fun removeFromFolder(child: Item, page: Int) =
         viewModelScope.launch { app.layout.removeFromFolder(child, cols, rows, page) }

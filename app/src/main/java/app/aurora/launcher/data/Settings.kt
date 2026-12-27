@@ -14,7 +14,11 @@ enum class IconShape(val title: String, val corner: Float) {
     CIRCLE("Круг", 0.5f), SQUIRCLE("Сквиркл", 0.4f), ROUNDED("Скруглённый", 0.24f), SQUARE("Квадрат", 0.08f)
 }
 enum class MotionLevel(val title: String) { OFF("Выкл"), NORMAL("Обычные"), EXPRESSIVE("Выразительные") }
-enum class Gesture(val title: String) { NONE("Ничего"), SEARCH("Поиск"), DRAWER("Все приложения"), SETTINGS("Настройки") }
+enum class Gesture(val title: String) {
+    NONE("Ничего"), SEARCH("Поиск"), DRAWER("Все приложения"), SETTINGS("Настройки"),
+    NOTIFICATIONS("Шторка уведомлений"), LOCK("Заблокировать экран")
+}
+enum class DrawerSort(val title: String) { NAME("По имени"), USAGE("По частоте"), INSTALLED("Сначала новые") }
 
 data class Settings(
     val theme: ThemeMode = ThemeMode.SYSTEM,
@@ -29,12 +33,16 @@ data class Settings(
     val doubleTap: Gesture = Gesture.NONE,
     val hidden: Set<String> = emptySet(),
     val onboarded: Boolean = false,
+    val lockLayout: Boolean = false,
+    val dots: Boolean = true,
+    val sort: DrawerSort = DrawerSort.NAME,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("theme", theme.name).put("cols", cols).put("rows", rows).put("iconSize", iconSize)
         .put("shape", shape.name).put("themedIcons", themedIcons).put("labels", labels)
         .put("motion", motion.name).put("swipeDown", swipeDown.name).put("doubleTap", doubleTap.name)
         .put("hidden", JSONArray(hidden.toList())).put("onboarded", onboarded)
+        .put("lockLayout", lockLayout).put("dots", dots).put("sort", sort.name)
 
     companion object {
         private inline fun <reified T : Enum<T>> JSONObject.enum(key: String, default: T): T =
@@ -56,6 +64,9 @@ data class Settings(
                 doubleTap = o.enum("doubleTap", d.doubleTap),
                 hidden = buildSet { if (hidden != null) repeat(hidden.length()) { add(hidden.getString(it)) } },
                 onboarded = o.optBoolean("onboarded", d.onboarded),
+                lockLayout = o.optBoolean("lockLayout", d.lockLayout),
+                dots = o.optBoolean("dots", d.dots),
+                sort = o.enum("sort", d.sort),
             )
         }
     }

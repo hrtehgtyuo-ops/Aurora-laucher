@@ -1,1 +1,5 @@
-<resources><string name="app_name">Aurora Launcher</string></resources>
+<resources><string name="app_name">Aurora Launcher</string>
+    <string name="gesture_service">Aurora: жесты</string>
+    <string name="gesture_service_description">Блокирует экран и открывает шторку уведомлений по жесту на главном экране. Содержимое экрана не читается.</string>
+    <string name="dots_service">Aurora: точки уведомлений</string>
+</resources>

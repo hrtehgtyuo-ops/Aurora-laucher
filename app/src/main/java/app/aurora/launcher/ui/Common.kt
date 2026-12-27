@@ -37,7 +37,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.CircleShape
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aurora.launcher.data.AppEntry
+import app.aurora.launcher.data.DotsService
 import app.aurora.launcher.data.IconStyle
 
 /** Coordinates holder that does not trigger recomposition. */
@@ -61,9 +64,13 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier) {
     val image by produceState<ImageBitmap?>(loader.cached(app, style), app, style) {
         value = loader.load(app, style)
     }
+    val dots by DotsService.packages.collectAsStateWithLifecycle()
     Box(modifier.size(size)) {
         image?.let { Image(it, contentDescription = app.label, modifier = Modifier.size(size)) }
             ?: Box(Modifier.size(size).background(colors.surfaceVariant, RoundedCornerShape(size * settings.shape.corner)))
+        if (settings.dots && app.packageKey in dots) {
+            Box(Modifier.align(Alignment.TopEnd).size(size * 0.2f).background(colors.tertiary, CircleShape))
+        }
     }
 }
 

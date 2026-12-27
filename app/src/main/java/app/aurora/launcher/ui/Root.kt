@@ -1,5 +1,6 @@
 package app.aurora.launcher.ui
 
+import android.accessibilityservice.AccessibilityService
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
@@ -44,6 +45,7 @@ import app.aurora.launcher.MainActivity
 import app.aurora.launcher.MainViewModel
 import app.aurora.launcher.data.FOLDER_PAGE
 import app.aurora.launcher.data.Gesture
+import app.aurora.launcher.data.GestureService
 import app.aurora.launcher.data.MotionLevel
 import kotlinx.coroutines.launch
 
@@ -121,6 +123,10 @@ private fun Launcher(vm: MainViewModel) {
         fun run(gesture: Gesture) {
             when (gesture) {
                 Gesture.NONE -> Unit
+                Gesture.NOTIFICATIONS ->
+                    GestureService.perform(activity, AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
+                Gesture.LOCK ->
+                    GestureService.perform(activity, AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
                 Gesture.SEARCH -> overlay = Overlay.SEARCH
                 Gesture.SETTINGS -> overlay = Overlay.SETTINGS
                 Gesture.DRAWER -> scope.launch { drawer.animateTo(1f, currentMotion.spec(0.001f)) }

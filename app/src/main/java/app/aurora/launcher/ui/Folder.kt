@@ -54,6 +54,7 @@ fun FolderOverlay(
         return
     }
     val motion = LocalMotion.current
+    val locked = LocalSettings.current.lockLayout
     val activity = LocalActivity.current as MainActivity
     val progress = remember(opened) { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -127,7 +128,7 @@ fun FolderOverlay(
                             app,
                             Modifier.animateItem().padding(vertical = 8.dp),
                             labelColor = MaterialTheme.colorScheme.onSurface,
-                            onLongPress = { vm.removeFromFolder(child, page) },
+                            onLongPress = { if (!locked) vm.removeFromFolder(child, page) },
                         ) { activity.launch(app, it, motion.level) }
                     }
                 }

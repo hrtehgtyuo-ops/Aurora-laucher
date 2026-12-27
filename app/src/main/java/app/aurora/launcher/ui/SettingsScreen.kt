@@ -1,5 +1,7 @@
 package app.aurora.launcher.ui
 
+import android.content.Intent
+import android.provider.Settings as AndroidSettings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -38,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import app.aurora.launcher.MainActivity
 import app.aurora.launcher.MainViewModel
 import app.aurora.launcher.data.AppEntry
+import app.aurora.launcher.data.DotsService
+import app.aurora.launcher.data.DrawerSort
 import app.aurora.launcher.data.Gesture
 import app.aurora.launcher.data.IconShape
 import app.aurora.launcher.data.MotionLevel
@@ -119,6 +123,19 @@ fun SettingsScreen(vm: MainViewModel, apps: List<AppEntry>, onClose: () -> Unit)
             item { Section("Сетка") }
             item { IntSlider("Столбцы", s.cols, 3..6, 1) { vm.setGrid(it, s.rows) } }
             item { IntSlider("Строки", s.rows, 4..8, 1) { vm.setGrid(s.cols, it) } }
+
+            item { Toggle("Заблокировать раскладку", s.lockLayout) { v -> vm.update { it.copy(lockLayout = v) } } }
+            item { Choice("Сортировка меню приложений", DrawerSort.entries, s.sort, { it.title }) { v -> vm.update { it.copy(sort = v) } } }
+
+            item { Section("Уведомления") }
+            item { Toggle("Точки на значках", s.dots) { v -> vm.update { it.copy(dots = v) } } }
+            item {
+                if (s.dots && !DotsService.enabled(activity)) {
+                    OutlinedButton(onClick = {
+                        runCatching { activity.startActivity(Intent(AndroidSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                    }) { Text("Дать доступ к уведомлениям") }
+                }
+            }
 
             item { Section("Значки") }
             item { IntSlider("Размер", s.iconSize, 40..72, 4) { v -> vm.update { it.copy(iconSize = v) } } }
