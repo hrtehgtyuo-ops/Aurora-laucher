@@ -13,6 +13,10 @@ import app.aurora.launcher.data.Item
 import app.aurora.launcher.data.Note
 import app.aurora.launcher.data.Settings
 import app.aurora.launcher.data.Weather
+import app.aurora.launcher.data.importTheme
+import app.aurora.launcher.data.setLiveWallpaper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -112,6 +116,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun addNote(text: String) = viewModelScope.launch { dao.insert(Note(text = text)) }
     fun deleteNote(note: Note) = viewModelScope.launch { dao.delete(note) }
+
+    fun loadTheme(uri: Uri) = viewModelScope.launch {
+        val result = runCatching { withContext(Dispatchers.IO) { importTheme(app, uri) } }
+        if (result.isSuccess) {
+            app.icons.clear()
+            app.settings.update { it.copy(themeStamp = System.currentTimeMillis(), iconPack = "") }
+        }
+        report(result, "Тема применена, значков: ${result.getOrNull()}", "Этот файл темы не распознан")
+    }
+
+    fun liveWallpaper(uri: Uri) = viewModelScope.launch {
+        val result = runCatching { withContext(Dispatchers.IO) { setLiveWallpaper(app, uri) } }
+        report(result, "Подтвердите обои на следующем экране", "Не удалось открыть файл")
+    }
 
     fun backup(uri: Uri) = viewModelScope.launch {
         val current = settings.value ?: return@launch

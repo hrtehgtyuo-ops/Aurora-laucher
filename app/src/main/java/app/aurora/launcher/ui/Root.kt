@@ -59,7 +59,7 @@ fun LauncherRoot(vm: MainViewModel) {
     val animators by vm.animatorsEnabled.collectAsStateWithLifecycle()
     val settings = stored ?: return
     val motion = remember(settings.motion, animators) { Motion(if (animators) settings.motion else MotionLevel.OFF) }
-    AuroraTheme(settings.theme, motion) {
+    AuroraTheme(settings, motion) {
         CompositionLocalProvider(
             LocalMotion provides motion,
             LocalSettings provides settings,

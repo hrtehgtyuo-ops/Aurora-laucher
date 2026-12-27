@@ -2,6 +2,7 @@ package app.aurora.launcher.ui
 
 import android.content.Intent
 import android.provider.Settings as AndroidSettings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import app.aurora.launcher.MainActivity
 import app.aurora.launcher.MainViewModel
 import app.aurora.launcher.data.AppEntry
+import app.aurora.launcher.data.ClockStyle
+import app.aurora.launcher.data.UiStyle
 import app.aurora.launcher.data.DotsService
 import app.aurora.launcher.data.DrawerSort
 import app.aurora.launcher.data.Gesture
@@ -72,7 +76,7 @@ fun <T> Choice(title: String, options: List<T>, selected: T, name: (T) -> String
 
 /** Commits on release, so a grid reflow does not run for every intermediate value. */
 @Composable
-private fun IntSlider(title: String, value: Int, range: IntRange, step: Int, onChange: (Int) -> Unit) {
+fun IntSlider(title: String, value: Int, range: IntRange, step: Int, onChange: (Int) -> Unit) {
     var position by remember(value) { mutableFloatStateOf(value.toFloat()) }
     Column {
         Text("$title: ${position.roundToInt()}")
@@ -105,6 +109,23 @@ fun SettingsScreen(vm: MainViewModel, apps: List<AppEntry>, onClose: () -> Unit)
         if (it != null) vm.restore(it)
     }
     val hidden = apps.filter { it.key in s.hidden }
+    val packs = remember { vm.icons.packs.installed() }
+    val theme = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
+        if (it != null) vm.loadTheme(it)
+    }
+    val live = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
+        if (it != null) vm.liveWallpaper(it)
+    }
+    var sub by remember { mutableStateOf("") }
+    if (sub.isNotEmpty()) {
+        BackHandler { sub = if (sub == "about") "" else "about" }
+        when (sub) {
+            "about" -> AboutScreen(onStudio = { sub = "studio" }, onSpace = { sub = "space" }, onClose = { sub = "" })
+            "studio" -> StudioScreen(vm) { sub = "about" }
+            else -> SpaceScreen { sub = "about" }
+        }
+        return
+    }
 
     Surface(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -119,6 +140,21 @@ fun SettingsScreen(vm: MainViewModel, apps: List<AppEntry>, onClose: () -> Unit)
             }
             item { Button(onClick = { activity.requestDefaultLauncher() }) { Text("Лаунчер по умолчанию") } }
             item { Choice("Тема", ThemeMode.entries, s.theme, { it.title }) { v -> vm.update { it.copy(theme = v) } } }
+
+            item { Section("Оформление") }
+            item { Choice("Стиль", UiStyle.entries, s.style, { it.title }) { v -> vm.update { it.copy(style = v) } } }
+            item { Choice("Часы", ClockStyle.entries, s.clock, { it.title }) { v -> vm.update { it.copy(clock = v) } } }
+            item { Button(onClick = { theme.launch(arrayOf("*/*")) }) { Text("Загрузить тему (.mtz, .zth, zip)") } }
+            item { Button(onClick = { live.launch(arrayOf("image/gif", "video/*")) }) { Text("Обои из GIF или видео") } }
+            item {
+                val options = listOf("" to "Системные") + packs
+                Choice("Набор значков", options, options.firstOrNull { it.first == s.iconPack } ?: options[0], { it.second }) { v ->
+                    vm.update { it.copy(iconPack = v.first) }
+                }
+            }
+            if (s.themeStamp != 0L) item {
+                OutlinedButton(onClick = { vm.update { it.copy(themeStamp = 0) } }) { Text("Убрать значки темы") }
+            }
 
             item { Section("Сетка") }
             item { IntSlider("Столбцы", s.cols, 3..6, 1) { vm.setGrid(it, s.rows) } }
@@ -167,6 +203,8 @@ fun SettingsScreen(vm: MainViewModel, apps: List<AppEntry>, onClose: () -> Unit)
                     },
                 )
             }
+
+            item { OutlinedButton(onClick = { sub = "about" }) { Text("О приложении") } }
 
             item { Section("Резервная копия") }
             item {

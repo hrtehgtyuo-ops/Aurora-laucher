@@ -40,6 +40,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
@@ -50,6 +51,7 @@ import app.aurora.launcher.MainViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aurora.launcher.data.AppEntry
 import app.aurora.launcher.data.DrawerSort
+import app.aurora.launcher.data.UiStyle
 import kotlinx.coroutines.launch
 
 private enum class Category(val title: String) {
@@ -97,9 +99,13 @@ fun Drawer(
     }
     val letters = remember(shown) { shown.map(::letter).distinct() }
     val grid = rememberLazyGridState()
+    val dark = settings.style == UiStyle.DOTS || settings.style == UiStyle.GLASS
+    val drawerColor = if (dark) Color.Black.copy(alpha = if (settings.style == UiStyle.DOTS) 0.97f else 0.72f)
+    else MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)
+    val drawerContent = if (dark) Color.White else MaterialTheme.colorScheme.onSurface
     val scope = rememberCoroutineScope()
 
-    Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
+    Surface(modifier.fillMaxSize(), color = drawerColor, contentColor = drawerContent) {
         Column(Modifier.statusBarsPadding()) {
             Surface(
                 onClick = onSearch,
@@ -127,7 +133,7 @@ fun Drawer(
                     modifier = Modifier.weight(1f).fillMaxHeight().nestedScroll(nestedScroll),
                 ) {
                     items(shown, key = { it.key }) { app ->
-                        DrawerApp(vm, app, Modifier.animateItem().padding(vertical = 10.dp), onClose)
+                        DrawerApp(vm, app, drawerContent, Modifier.animateItem().padding(vertical = 10.dp), onClose)
                     }
                 }
                 if (settings.sort == DrawerSort.NAME) AlphabetBar(letters) { picked ->
@@ -140,7 +146,7 @@ fun Drawer(
 }
 
 @Composable
-private fun DrawerApp(vm: MainViewModel, app: AppEntry, modifier: Modifier, onClose: () -> Unit) {
+private fun DrawerApp(vm: MainViewModel, app: AppEntry, labelColor: Color, modifier: Modifier, onClose: () -> Unit) {
     val activity = LocalActivity.current as MainActivity
     val motion = LocalMotion.current
     var menu by remember { mutableStateOf(false) }
@@ -149,7 +155,7 @@ private fun DrawerApp(vm: MainViewModel, app: AppEntry, modifier: Modifier, onCl
         AppTile(
             app,
             Modifier.fillMaxWidth(),
-            labelColor = MaterialTheme.colorScheme.onSurface,
+            labelColor = labelColor,
             onLongPress = { menu = true },
         ) { activity.launch(app, it, motion.level) }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {

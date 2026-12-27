@@ -57,7 +57,9 @@ import app.aurora.launcher.data.upcomingEvents
 private fun FeedCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.92f),
+        color = panelColor(),
+        contentColor = panelContentColor(),
+        border = panelBorder(),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(20.dp)) {
@@ -155,7 +157,7 @@ private fun FrequentCard(vm: MainViewModel, apps: Map<String, AppEntry>) {
         frequent.chunked(4).forEach { row ->
             Row(Modifier.fillMaxWidth().padding(top = 12.dp)) {
                 row.forEach { app ->
-                    AppTile(app, Modifier.weight(1f), labelColor = MaterialTheme.colorScheme.onSurface) {
+                    AppTile(app, Modifier.weight(1f), labelColor = panelContentColor()) {
                         activity.launch(app, it, motion.level)
                     }
                 }

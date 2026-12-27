@@ -42,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.aurora.launcher.data.AppEntry
 import app.aurora.launcher.data.DotsService
 import app.aurora.launcher.data.IconStyle
+import app.aurora.launcher.data.UiStyle
 
 /** Coordinates holder that does not trigger recomposition. */
 class CoordsRef {
@@ -60,6 +61,9 @@ fun AppIcon(app: AppEntry, size: Dp, modifier: Modifier = Modifier) {
         themed = settings.themedIcons,
         fg = colors.onPrimaryContainer.toArgb(),
         bg = colors.primaryContainer.toArgb(),
+        pack = settings.iconPack,
+        theme = settings.themeStamp,
+        gray = settings.style == UiStyle.DOTS,
     )
     val image by produceState<ImageBitmap?>(loader.cached(app, style), app, style) {
         value = loader.load(app, style)

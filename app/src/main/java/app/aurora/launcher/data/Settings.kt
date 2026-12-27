@@ -18,6 +18,8 @@ enum class Gesture(val title: String) {
     NONE("Ничего"), SEARCH("Поиск"), DRAWER("Все приложения"), SETTINGS("Настройки"),
     NOTIFICATIONS("Шторка уведомлений"), LOCK("Заблокировать экран")
 }
+enum class UiStyle(val title: String) { MATERIAL("Material You"), GLASS("Жидкое стекло"), DOTS("Точки"), MIUI("Карточки") }
+enum class ClockStyle(val title: String) { DIGITAL("Цифровые"), DOTS("Точечные"), ANALOG("Стрелочные") }
 enum class DrawerSort(val title: String) { NAME("По имени"), USAGE("По частоте"), INSTALLED("Сначала новые") }
 
 data class Settings(
@@ -36,6 +38,14 @@ data class Settings(
     val lockLayout: Boolean = false,
     val dots: Boolean = true,
     val sort: DrawerSort = DrawerSort.NAME,
+    val style: UiStyle = UiStyle.MATERIAL,
+    val clock: ClockStyle = ClockStyle.DIGITAL,
+    val iconPack: String = "",
+    /** Time of the last imported theme file, 0 when none is active. */
+    val themeStamp: Long = 0,
+    val accent: Int = 0,
+    val corner: Int = 32,
+    val panelAlpha: Int = 65,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("theme", theme.name).put("cols", cols).put("rows", rows).put("iconSize", iconSize)
@@ -43,6 +53,8 @@ data class Settings(
         .put("motion", motion.name).put("swipeDown", swipeDown.name).put("doubleTap", doubleTap.name)
         .put("hidden", JSONArray(hidden.toList())).put("onboarded", onboarded)
         .put("lockLayout", lockLayout).put("dots", dots).put("sort", sort.name)
+        .put("style", style.name).put("clock", clock.name).put("iconPack", iconPack).put("themeStamp", themeStamp)
+        .put("accent", accent).put("corner", corner).put("panelAlpha", panelAlpha)
 
     companion object {
         private inline fun <reified T : Enum<T>> JSONObject.enum(key: String, default: T): T =
@@ -67,6 +79,13 @@ data class Settings(
                 lockLayout = o.optBoolean("lockLayout", d.lockLayout),
                 dots = o.optBoolean("dots", d.dots),
                 sort = o.enum("sort", d.sort),
+                style = o.enum("style", d.style),
+                clock = o.enum("clock", d.clock),
+                iconPack = o.optString("iconPack", d.iconPack),
+                themeStamp = o.optLong("themeStamp", d.themeStamp),
+                accent = o.optInt("accent", d.accent),
+                corner = o.optInt("corner", d.corner).coerceIn(8, 48),
+                panelAlpha = o.optInt("panelAlpha", d.panelAlpha).coerceIn(10, 100),
             )
         }
     }

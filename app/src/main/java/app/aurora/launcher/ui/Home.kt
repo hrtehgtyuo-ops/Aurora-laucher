@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -75,12 +76,12 @@ import app.aurora.launcher.MainActivity
 import app.aurora.launcher.MainViewModel
 import app.aurora.launcher.core.GridMath
 import app.aurora.launcher.data.AppEntry
+import app.aurora.launcher.data.ClockStyle
 import app.aurora.launcher.data.DOCK_PAGE
 import app.aurora.launcher.data.Item
 import app.aurora.launcher.data.ItemType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.Date
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -249,7 +250,8 @@ fun HomeScreen(
             }
 
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.65f),
+                color = panelColor(),
+                border = panelBorder(),
                 shape = MaterialTheme.shapes.extraLarge,
                 modifier = Modifier.fillMaxWidth().padding(8.dp).height((settings.iconSize + 24).dp),
             ) {
@@ -349,7 +351,7 @@ private fun GridItem(home: HomeContext, item: Item, modifier: Modifier, label: B
         ItemContent(home, item, gesture, label, preview = false)
         if (home.edit && !locked) {
             RemoveBadge(home, item)
-            if (item.type == ItemType.WIDGET) {
+            if (item.type != ItemType.APP && item.page != DOCK_PAGE) {
                 Row(Modifier.align(Alignment.BottomCenter), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ResizeButton("↔") { home.vm.resize(item, true) }
                     ResizeButton("↕") { home.vm.resize(item, false) }
@@ -396,11 +398,15 @@ private fun ItemContent(home: HomeContext, item: Item, gesture: Modifier, label:
         ItemType.FOLDER -> {
             val children = home.items.filter { it.folderId == item.id }.mapNotNull { home.apps[it.appKey] }
             val size = LocalSettings.current.iconSize.dp
+            if (item.spanX > 1 || item.spanY > 1) {
+                LargeFolder(home, item, children, gesture, label)
+                return
+            }
             PressableTile(Modifier.fillMaxSize(), gesture, onClick = { home.onFolder(item.id, it) }) {
                 Column(
                     Modifier
                         .size(size)
-                        .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f), RoundedCornerShape(size * 0.3f))
+                        .background(panelColor(), RoundedCornerShape(size * 0.3f))
                         .padding(size * 0.1f),
                     verticalArrangement = Arrangement.spacedBy(size * 0.06f),
                 ) {
@@ -429,6 +435,37 @@ private fun ItemContent(home: HomeContext, item: Item, gesture: Modifier, label:
 }
 
 @Composable
+private fun LargeFolder(home: HomeContext, item: Item, children: List<AppEntry>, gesture: Modifier, label: Boolean) {
+    val motion = LocalMotion.current
+    val activity = LocalActivity.current as MainActivity
+    PressableTile(Modifier.fillMaxSize().padding(6.dp), gesture, onClick = { home.onFolder(item.id, it) }) {
+        Surface(
+            color = panelColor(),
+            border = panelBorder(),
+            shape = MaterialTheme.shapes.extraLarge,
+            modifier = Modifier.fillMaxWidth().fillMaxHeight(if (label) 0.84f else 1f),
+        ) {
+            BoxWithConstraints(Modifier.padding(8.dp), contentAlignment = Alignment.Center) {
+                val perRow = if (item.spanX > 2) 4 else 3
+                val side = minOf(maxWidth / perRow, maxHeight / 3) * 0.86f
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    children.take(perRow * 3).chunked(perRow).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            row.forEach { app ->
+                                val open = if (home.edit) Modifier
+                                else Modifier.clickable { activity.launch(app, null, motion.level) }
+                                AppIcon(app, side, open)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (label) TileLabel(item.title, Color.White)
+    }
+}
+
+@Composable
 private fun SystemWidget(id: Int, modifier: Modifier) {
     val activity = LocalActivity.current as MainActivity
     BoxWithConstraints(modifier) {
@@ -446,10 +483,11 @@ private fun ClockWidget(vm: MainViewModel, modifier: Modifier, gesture: Modifier
     val context = LocalContext.current
     val weather by vm.weather.collectAsStateWithLifecycle()
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
+    val analog = LocalSettings.current.clock == ClockStyle.ANALOG
+    LaunchedEffect(analog) {
         while (true) {
             now = System.currentTimeMillis()
-            delay(60_000 - now % 60_000)
+            delay(if (analog) 1000 - now % 1000 else 60_000 - now % 60_000)
         }
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -460,16 +498,13 @@ private fun ClockWidget(vm: MainViewModel, modifier: Modifier, gesture: Modifier
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(
-            DateFormat.getTimeFormat(context).format(Date(now)),
-            style = MaterialTheme.typography.displayLarge,
-            color = Color.White,
-        )
+        ClockFace(now)
         Text(
             DateFormat.format("EEEE, d MMMM", now).toString(),
             style = MaterialTheme.typography.titleMedium,
             color = Color.White,
         )
+        nextAlarm(now)?.let { Text("Будильник: $it", style = MaterialTheme.typography.bodySmall, color = Color.White) }
         val current = weather
         Text(
             if (current != null) "${current.temperature}° · ${current.description}" else "Погода: нажмите, чтобы включить",

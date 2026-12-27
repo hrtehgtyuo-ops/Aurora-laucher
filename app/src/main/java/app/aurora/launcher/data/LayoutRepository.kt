@@ -115,7 +115,7 @@ class LayoutRepository(private val dao: LauncherDao) {
         val lost = mutableListOf<Item>()
         val kept = mutableListOf<Item>()
         dao.items().filter { it.page != FOLDER_PAGE }.sortedWith(compareBy({ it.page }, { it.y }, { it.x })).forEach { original ->
-            val item = if (original.type == ItemType.CLOCK) original.copy(spanX = cols) else original
+            val item = if (original.type == ItemType.CLOCK) original.copy(spanX = original.spanX.coerceAtMost(cols)) else original
             val height = if (item.page == DOCK_PAGE) 1 else rows
             val fits = GridMath.fits(kept.filter { it.page == item.page }.map { it.cell() }, item.cell(), cols, height)
             if (fits) {
