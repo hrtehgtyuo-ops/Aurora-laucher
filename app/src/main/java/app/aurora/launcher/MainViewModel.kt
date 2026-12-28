@@ -109,6 +109,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun moveToPage(item: Item, page: Int) = viewModelScope.launch { app.layout.moveToPage(item, cols, rows, page) }
     fun resize(item: Item, horizontal: Boolean) =
         viewModelScope.launch { app.layout.resize(item, horizontal, cols, rows) }
+    fun shiftInFolder(child: Item, delta: Int) = viewModelScope.launch { app.layout.shiftInFolder(child, delta) }
     fun remove(item: Item) = viewModelScope.launch { app.layout.remove(item) }
     fun removeFromFolder(child: Item, page: Int) =
         viewModelScope.launch { app.layout.removeFromFolder(child, cols, rows, page) }

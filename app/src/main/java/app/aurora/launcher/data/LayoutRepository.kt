@@ -54,6 +54,17 @@ class LayoutRepository(private val dao: LauncherDao) {
         dao.update(item.copy(spanX = next.w, spanY = next.h))
     }
 
+    suspend fun shiftInFolder(child: Item, delta: Int) = mutex.withLock {
+        val children = dao.items().filter { it.folderId == child.folderId }
+            .sortedWith(compareBy({ it.x }, { it.id }))
+            .toMutableList()
+        val from = children.indexOfFirst { it.id == child.id }
+        if (from < 0) return@withLock
+        val to = (from + delta).coerceIn(0, children.lastIndex)
+        children.add(to, children.removeAt(from))
+        children.forEachIndexed { index, item -> dao.update(item.copy(x = index)) }
+    }
+
     suspend fun drop(id: Long, page: Int, x: Int, y: Int, merge: Boolean, cols: Int, rows: Int) = mutex.withLock {
         val all = dao.items()
         val item = all.firstOrNull { it.id == id } ?: return@withLock
@@ -66,11 +77,11 @@ class LayoutRepository(private val dao: LauncherDao) {
         when {
             hits.isEmpty() -> dao.update(target)
             merge && item.type == ItemType.APP && hit?.type == ItemType.FOLDER ->
-                dao.update(item.copy(page = FOLDER_PAGE, folderId = hit.id))
+                dao.update(item.copy(page = FOLDER_PAGE, folderId = hit.id, x = all.count { it.folderId == hit.id }))
             merge && item.type == ItemType.APP && hit?.type == ItemType.APP -> {
                 val folder = dao.insert(Item(type = ItemType.FOLDER, page = hit.page, x = hit.x, y = hit.y, title = "Папка"))
-                dao.update(hit.copy(page = FOLDER_PAGE, folderId = folder))
-                dao.update(item.copy(page = FOLDER_PAGE, folderId = folder))
+                dao.update(hit.copy(page = FOLDER_PAGE, folderId = folder, x = 0))
+                dao.update(item.copy(page = FOLDER_PAGE, folderId = folder, x = 1))
             }
             // Swap equal-sized items that live on a grid.
             hit != null && hit.spanX == item.spanX && hit.spanY == item.spanY && item.page != FOLDER_PAGE -> {

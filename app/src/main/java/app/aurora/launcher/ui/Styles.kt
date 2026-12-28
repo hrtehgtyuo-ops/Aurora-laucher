@@ -2,7 +2,17 @@ package app.aurora.launcher.ui
 
 import android.app.AlarmManager
 import android.text.format.DateFormat
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -12,6 +22,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -106,6 +118,51 @@ private fun AnalogTime(now: Long) {
     }
 }
 
+/**
+ * A pane of "liquid glass": tinted body, bright rim and a highlight that drifts across.
+ * The wallpaper behind it is not refracted: an app cannot read those pixels.
+ */
+@Composable
+private fun GlassTime(text: String) {
+    val motion = LocalMotion.current
+    val shine = if (motion.expressive) {
+        rememberInfiniteTransition(label = "glass").animateFloat(
+            -0.5f, 1.5f, infiniteRepeatable(tween(5000, easing = LinearEasing)), label = "shine",
+        )
+    } else null
+    val shape = RoundedCornerShape(36.dp)
+    Box(
+        Modifier
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.08f))))
+            .drawWithContent {
+                drawContent()
+                // Read in the draw phase only, so the drift never recomposes.
+                val x = size.width * (shine?.value ?: 0.3f)
+                drawRect(
+                    Brush.linearGradient(
+                        listOf(Color.Transparent, Color.White.copy(alpha = 0.22f), Color.Transparent),
+                        start = Offset(x - size.height, 0f),
+                        end = Offset(x + size.height, size.height),
+                    )
+                )
+            }
+            .border(
+                1.5.dp,
+                Brush.linearGradient(listOf(Color.White.copy(alpha = 0.9f), Color.White.copy(alpha = 0.1f), Color.White.copy(alpha = 0.5f))),
+                shape,
+            )
+            .padding(horizontal = 24.dp),
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.displayLarge.copy(
+                brush = Brush.verticalGradient(listOf(Color.White, Color.White.copy(alpha = 0.6f))),
+            ),
+        )
+    }
+}
+
 @Composable
 fun ClockFace(now: Long) {
     val context = LocalContext.current
@@ -120,6 +177,7 @@ fun ClockFace(now: Long) {
             DateFormat.format(if (DateFormat.is24HourFormat(context)) "HH:mm" else "hh:mm", date).toString()
         )
         ClockStyle.ANALOG -> AnalogTime(now)
+        ClockStyle.GLASS -> GlassTime(DateFormat.getTimeFormat(context).format(date))
     }
 }
 

@@ -19,7 +19,7 @@ enum class Gesture(val title: String) {
     NOTIFICATIONS("Шторка уведомлений"), LOCK("Заблокировать экран")
 }
 enum class UiStyle(val title: String) { MATERIAL("Material You"), GLASS("Жидкое стекло"), DOTS("Точки"), MIUI("Карточки") }
-enum class ClockStyle(val title: String) { DIGITAL("Цифровые"), DOTS("Точечные"), ANALOG("Стрелочные") }
+enum class ClockStyle(val title: String) { DIGITAL("Цифровые"), DOTS("Точечные"), ANALOG("Стрелочные"), GLASS("Жидкое стекло") }
 enum class DrawerSort(val title: String) { NAME("По имени"), USAGE("По частоте"), INSTALLED("Сначала новые") }
 
 data class Settings(
@@ -46,6 +46,7 @@ data class Settings(
     val accent: Int = 0,
     val corner: Int = 32,
     val panelAlpha: Int = 65,
+    val sidePanel: Boolean = true,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("theme", theme.name).put("cols", cols).put("rows", rows).put("iconSize", iconSize)
@@ -54,7 +55,7 @@ data class Settings(
         .put("hidden", JSONArray(hidden.toList())).put("onboarded", onboarded)
         .put("lockLayout", lockLayout).put("dots", dots).put("sort", sort.name)
         .put("style", style.name).put("clock", clock.name).put("iconPack", iconPack).put("themeStamp", themeStamp)
-        .put("accent", accent).put("corner", corner).put("panelAlpha", panelAlpha)
+        .put("accent", accent).put("corner", corner).put("panelAlpha", panelAlpha).put("sidePanel", sidePanel)
 
     companion object {
         private inline fun <reified T : Enum<T>> JSONObject.enum(key: String, default: T): T =
@@ -85,6 +86,7 @@ data class Settings(
                 themeStamp = o.optLong("themeStamp", d.themeStamp),
                 accent = o.optInt("accent", d.accent),
                 corner = o.optInt("corner", d.corner).coerceIn(8, 48),
+                sidePanel = o.optBoolean("sidePanel", d.sidePanel),
                 panelAlpha = o.optInt("panelAlpha", d.panelAlpha).coerceIn(10, 100),
             )
         }

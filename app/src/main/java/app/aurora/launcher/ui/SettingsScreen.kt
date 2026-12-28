@@ -173,6 +173,8 @@ fun SettingsScreen(vm: MainViewModel, apps: List<AppEntry>, onClose: () -> Unit)
                 }
             }
 
+            item { Toggle("Боковая умная панель", s.sidePanel) { v -> vm.update { it.copy(sidePanel = v) } } }
+
             item { Section("Значки") }
             item { IntSlider("Размер", s.iconSize, 40..72, 4) { v -> vm.update { it.copy(iconSize = v) } } }
             item { Choice("Форма", IconShape.entries, s.shape, { it.title }) { v -> vm.update { it.copy(shape = v) } } }

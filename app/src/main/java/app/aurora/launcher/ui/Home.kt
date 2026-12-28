@@ -396,7 +396,7 @@ private fun ItemContent(home: HomeContext, item: Item, gesture: Modifier, label:
             }
         }
         ItemType.FOLDER -> {
-            val children = home.items.filter { it.folderId == item.id }.mapNotNull { home.apps[it.appKey] }
+            val children = home.items.filter { it.folderId == item.id }.sortedBy { it.x }.mapNotNull { home.apps[it.appKey] }
             val size = LocalSettings.current.iconSize.dp
             if (item.spanX > 1 || item.spanY > 1) {
                 LargeFolder(home, item, children, gesture, label)

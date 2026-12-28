@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -122,18 +124,26 @@ fun FolderOverlay(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 LazyVerticalGrid(GridCells.Fixed(3), Modifier.padding(top = 8.dp)) {
-                    items(items.filter { it.folderId == folder.id }, key = { it.id }) { child ->
+                    items(items.filter { it.folderId == folder.id }.sortedBy { it.x }, key = { it.id }) { child ->
                         val app = apps[child.appKey] ?: return@items
-                        AppTile(
-                            app,
-                            Modifier.animateItem().padding(vertical = 8.dp),
-                            labelColor = MaterialTheme.colorScheme.onSurface,
-                            onLongPress = { if (!locked) vm.removeFromFolder(child, page) },
-                        ) { activity.launch(app, it, motion.level) }
+                        var menu by remember { mutableStateOf(false) }
+                        Box(Modifier.animateItem().padding(vertical = 8.dp), contentAlignment = Alignment.TopCenter) {
+                            AppTile(
+                                app,
+                                Modifier.fillMaxWidth(),
+                                labelColor = MaterialTheme.colorScheme.onSurface,
+                                onLongPress = { if (!locked) menu = true },
+                            ) { activity.launch(app, it, motion.level) }
+                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                DropdownMenuItem(text = { Text("Левее") }, onClick = { menu = false; vm.shiftInFolder(child, -1) })
+                                DropdownMenuItem(text = { Text("Правее") }, onClick = { menu = false; vm.shiftInFolder(child, 1) })
+                                DropdownMenuItem(text = { Text("Вынести из папки") }, onClick = { menu = false; vm.removeFromFolder(child, page) })
+                            }
+                        }
                     }
                 }
                 Text(
-                    "Удерживайте значок, чтобы вынести его из папки",
+                    "Удерживайте значок, чтобы переставить или вынести его",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

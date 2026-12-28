@@ -83,6 +83,7 @@ private fun Launcher(vm: MainViewModel) {
     var overlay by rememberSaveable { mutableStateOf(Overlay.NONE) }
     var edit by rememberSaveable { mutableStateOf(false) }
     var folder by remember { mutableStateOf<OpenFolder?>(null) }
+    var side by remember { mutableStateOf(false) }
 
     val homePages = (items.filter { it.page != FOLDER_PAGE }.maxOfOrNull { it.page } ?: 0).coerceAtLeast(0) + 1
     // Page 0 is the feed; edit mode adds one empty page at the end.
@@ -94,9 +95,10 @@ private fun Launcher(vm: MainViewModel) {
 
     LaunchedEffect(Unit) {
         vm.homePressed.collect {
-            val idle = overlay == Overlay.NONE && folder == null && !edit && drawer.value == 0f
+            val idle = overlay == Overlay.NONE && folder == null && !side && !edit && drawer.value == 0f
             overlay = Overlay.NONE
             folder = null
+            side = false
             edit = false
             if (idle) pager.animateScrollToPage(1) else scope.launch { drawer.animateTo(0f, currentMotion.spec(0.001f)) }
         }
@@ -208,6 +210,11 @@ private fun Launcher(vm: MainViewModel) {
                 onSearch = { overlay = Overlay.SEARCH },
                 onClose = { scope.launch { drawer.animateTo(0f, currentMotion.spec(0.001f)) } },
             )
+        }
+
+        val sideAllowed by remember { derivedStateOf { drawer.value == 0f } }
+        if (settings.sidePanel && sideAllowed && !edit && overlay == Overlay.NONE && folder == null) {
+            SidePanel(vm, byKey, side) { side = it }
         }
 
         folder?.let { opened ->
