@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurora Launcher — установка на Android</title>
+<meta name="description" content="Неофициальный лаунчер для Android 12+, в том числе для Infinix и Tecno.">
+<style>
+:root{color-scheme:dark;--bg:#0c0b1d;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.16);--text:#eeecff;--dim:#b4b0d6;--accent:#a99bff}
+*{box-sizing:border-box;margin:0}
+body{font:17px/1.55 system-ui,sans-serif;color:var(--text);background:radial-gradient(80% 45% at 15% 0,#3b2d7a,transparent),radial-gradient(70% 40% at 100% 25%,#0f4d63,transparent),var(--bg);padding:24px 18px 60px}
+main{max-width:720px;margin:auto}
+h1{font-size:clamp(36px,9vw,58px);line-height:1.05;margin:24px 0 12px}
+h2{font-size:26px;margin:44px 0 14px}
+p{color:var(--dim)}
+a{color:var(--accent)}
+.btn{display:block;text-align:center;background:var(--accent);color:#17103d;font-weight:700;text-decoration:none;border-radius:40px;padding:18px;margin:22px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px 20px;margin-bottom:12px}
+.card b{display:block}
+ol,ul{padding-left:22px}
+li{margin-bottom:8px}
+figure{margin:30px auto 0;width:220px;text-align:center}
+.phone{border:6px solid #262442;border-radius:36px;height:420px;padding:28px 14px;background:linear-gradient(160deg,#5b3fb0,#1c6f86 60%,#c96a7a);display:flex;flex-direction:column;justify-content:space-between}
+.clock{border:1px solid rgba(255,255,255,.55);border-radius:28px;background:rgba(255,255,255,.18);font-size:44px;padding:8px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid i{aspect-ratio:1;border-radius:35%;background:rgba(255,255,255,.75)}
+.dock{background:rgba(255,255,255,.2);border-radius:24px;padding:10px}
+figcaption{font-size:13px;color:var(--dim);margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Aurora Launcher</h1>
+<p>Новый главный экран для Android 12 и новее, в том числе для Infinix и Tecno. Неофициальный проект: не связан с Infinix, Tecno, Transsion и XOS.</p>
+<a class="btn" href="https://github.com/hrtehgtyuo-ops/Aurora-laucher/releases/latest/download/aurora-launcher.apk">Скачать APK</a>
+<p style="text-align:center;font-size:14px">Бесплатно. Тестовая сборка.</p>
+<figure>
+<div class="phone" aria-hidden="true">
+<div class="clock">12:30</div>
+<div class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="grid dock"><i></i><i></i><i></i><i></i></div>
+</div>
+<figcaption>Схема расположения, не снимок экрана</figcaption>
+</figure>
+
+<h2>Зачем вообще лаунчер</h2>
+<p>Лаунчер — это ваш главный экран и меню приложений. Телефон открывает его десятки раз в день. Свой лаунчер нужен, если стандартный надоел или в нём чего-то не хватает. Прошивка, приложения и файлы остаются на месте, root не нужен.</p>
+
+<h2>Что внутри</h2>
+<div class="card"><b>Внешний вид</b>Цвета из обоев, стили «Жидкое стекло», «Точки» и «Карточки», три вида анимаций, выбор формы значков.</div>
+<div class="card"><b>Часы и виджеты</b>Цифровые, точечные, стрелочные и стеклянные часы, погода, обычные виджеты Android.</div>
+<div class="card"><b>Порядок</b>Сетка, страницы, папки, скрытие приложений, поиск, боковая панель, резервная копия.</div>
+<div class="card"><b>Своё</b>Значки и обои из тем .mtz и zip, наборы значков, живые обои из GIF и видео.</div>
+
+<h2>Установка</h2>
+<ol>
+<li>Нажмите «Скачать APK».</li>
+<li>Откройте файл и разрешите браузеру устанавливать приложения.</li>
+<li>Запустите Aurora, выберите тему и назначьте её лаунчером по умолчанию.</li>
+</ol>
+<p>Вернуть прежний лаунчер можно в настройках Android. Если новая версия не ставится поверх старой, удалите старую: заранее сохраните резервную копию в настройках Aurora.</p>
+
+<h2>Разрешения</h2>
+<ul>
+<li>Геолокация — для погоды. Округлённые координаты отправляются в сервис Open-Meteo.</li>
+<li>Календарь и контакты — для ленты и поиска.</li>
+<li>Уведомления — только чтобы показать точки на значках.</li>
+<li>Специальные возможности — только чтобы блокировать экран и открывать шторку жестом.</li>
+</ul>
+<p>Всё это включается по желанию.</p>
+
+<h2>Чего не умеет</h2>
+<p>Без системных прав лаунчер не меняет экран блокировки, статус-бар и системные шрифты. Из тем берутся только значки и обои.</p>
+<p style="margin-top:30px"><a href="https://github.com/hrtehgtyuo-ops/Aurora-laucher">Исходный код</a> · спид123, Phone Studio</p>
+</main>
+</body>
+</html>
