@@ -118,19 +118,11 @@ fun SettingsScreen(vm: MainViewModel, apps: List<AppEntry>, onClose: () -> Unit)
     }
     var sub by remember { mutableStateOf("") }
     if (sub.isNotEmpty()) {
-        BackHandler {
-            sub = when (sub) {
-                "about" -> ""
-                "game" -> "space"
-                else -> "about"
-            }
-        }
+        BackHandler { sub = if (sub == "about") "" else "about" }
         when (sub) {
-            "about" -> AboutScreen(onStudio = { sub = "studio" }, onSpace = { sub = "space" }, onRain = { sub = "rain" }, onClose = { sub = "" })
+            "about" -> AboutScreen(onStudio = { sub = "studio" }, onEgg = { sub = "egg" }, onClose = { sub = "" })
             "studio" -> StudioScreen(vm) { sub = "about" }
-            "rain" -> RainScreen { sub = "about" }
-            "game" -> GameScreen { sub = "space" }
-            else -> SpaceScreen(onGame = { sub = "game" }) { sub = "about" }
+            else -> FireworksScreen { sub = "about" }
         }
         return
     }
