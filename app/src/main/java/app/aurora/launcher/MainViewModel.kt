@@ -102,6 +102,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val appActions = app.apps
 
     fun addApp(key: String, page: Int) = viewModelScope.launch { app.layout.addApp(key, cols, rows, page) }
+    fun addAllToHome(keys: List<String>) = viewModelScope.launch { app.layout.addAll(keys, cols, rows) }
     fun addWidget(id: Int, w: Int, h: Int, page: Int) =
         viewModelScope.launch { app.layout.addWidget(id, w, h, cols, rows, page) }
     fun drop(id: Long, page: Int, x: Int, y: Int, merge: Boolean) =

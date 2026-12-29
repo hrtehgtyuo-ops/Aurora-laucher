@@ -118,11 +118,19 @@ fun SettingsScreen(vm: MainViewModel, apps: List<AppEntry>, onClose: () -> Unit)
     }
     var sub by remember { mutableStateOf("") }
     if (sub.isNotEmpty()) {
-        BackHandler { sub = if (sub == "about") "" else "about" }
+        BackHandler {
+            sub = when (sub) {
+                "about" -> ""
+                "game" -> "space"
+                else -> "about"
+            }
+        }
         when (sub) {
-            "about" -> AboutScreen(onStudio = { sub = "studio" }, onSpace = { sub = "space" }, onClose = { sub = "" })
+            "about" -> AboutScreen(onStudio = { sub = "studio" }, onSpace = { sub = "space" }, onRain = { sub = "rain" }, onClose = { sub = "" })
             "studio" -> StudioScreen(vm) { sub = "about" }
-            else -> SpaceScreen { sub = "about" }
+            "rain" -> RainScreen { sub = "about" }
+            "game" -> GameScreen { sub = "space" }
+            else -> SpaceScreen(onGame = { sub = "game" }) { sub = "about" }
         }
         return
     }
@@ -174,6 +182,12 @@ fun SettingsScreen(vm: MainViewModel, apps: List<AppEntry>, onClose: () -> Unit)
             }
 
             item { Toggle("Боковая умная панель", s.sidePanel) { v -> vm.update { it.copy(sidePanel = v) } } }
+
+            item {
+                OutlinedButton(onClick = { vm.addAllToHome(apps.filter { it.key !in s.hidden }.map { it.key }) }) {
+                    Text("Разложить все приложения по экранам")
+                }
+            }
 
             item { Section("Значки") }
             item { IntSlider("Размер", s.iconSize, 40..72, 4) { v -> vm.update { it.copy(iconSize = v) } } }

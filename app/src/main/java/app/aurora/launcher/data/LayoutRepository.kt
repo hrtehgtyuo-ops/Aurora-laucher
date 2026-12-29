@@ -40,6 +40,14 @@ class LayoutRepository(private val dao: LauncherDao) {
         place(Item(type = ItemType.APP, page = 0, x = 0, y = 0, appKey = key), cols, rows, page)
     }
 
+    /** Adds every app that is not yet on a page, in the dock or in a folder. Nothing is moved. */
+    suspend fun addAll(keys: List<String>, cols: Int, rows: Int) = mutex.withLock {
+        val present = dao.items().mapTo(HashSet()) { it.appKey }
+        keys.filter { it !in present }.forEach {
+            place(Item(type = ItemType.APP, page = 0, x = 0, y = 0, appKey = it), cols, rows, 0)
+        }
+    }
+
     suspend fun addWidget(widgetId: Int, w: Int, h: Int, cols: Int, rows: Int, page: Int) = mutex.withLock {
         place(Item(type = ItemType.WIDGET, page = 0, x = 0, y = 0, spanX = w, spanY = h, widgetId = widgetId), cols, rows, page)
     }
