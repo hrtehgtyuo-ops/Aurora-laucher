@@ -15,7 +15,7 @@ android {
         targetSdk = 36
         val run = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionCode = run
-        versionName = "1.4.$run"
+        versionName = "1.5.$run"
     }
     val keystore = System.getenv("SIGNING_KEYSTORE")?.takeIf { it.isNotBlank() }
     if (keystore != null) signingConfigs.create("ci") {

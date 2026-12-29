@@ -39,10 +39,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/release/app-release.apk aurora-launcher.apk
-          gh release create "v1.4.${{ github.run_number }}" aurora-launcher.apk \
+          slogan=$(sed -n 's:.*<string name="slogan">\(.*\)</string>.*:\1:p' app/src/main/res/values/strings.xml)
+          gh release create "v1.5.${{ github.run_number }}" aurora-launcher.apk \
             --target "$GITHUB_SHA" --latest \
-            --title "Aurora Launcher 1.4.${{ github.run_number }}" \
-            --notes "Test build for Android 12+. If installation fails, uninstall the previous build first."
+            --title "Aurora Launcher 1.5.${{ github.run_number }}" \
+            --notes "«$slogan». Test build for Android 12+. If installation fails, uninstall the previous build first."
       - name: Remind about the big update
         if: github.event.schedule == '0 6 1,5 * *'
         env:

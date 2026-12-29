@@ -43,6 +43,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import app.aurora.launcher.R
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.cos
@@ -60,6 +62,7 @@ fun AboutScreen(onStudio: () -> Unit, onSpace: () -> Unit, onRain: () -> Unit, o
         Column(Modifier.systemBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("О приложении", style = MaterialTheme.typography.headlineMedium)
             Text("Aurora Launcher", style = MaterialTheme.typography.titleLarge)
+            Text("«${stringResource(R.string.slogan)}»", color = MaterialTheme.colorScheme.primary)
             ListItem(
                 headlineContent = { Text("Версия $version") },
                 modifier = Modifier.combinedClickable(
